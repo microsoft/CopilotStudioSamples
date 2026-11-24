@@ -1,0 +1,5 @@
+<botcomponent_connectionreferenceset>
+  <botcomponent_connectionreference botcomponentid.schemaname="mpa_EngineeringKnowledgeAgent.action.AzureAISearch-Searchvectorswithnaturallanguage" connectionreferenceid.connectionreferencelogicalname="mpa_EngineeringKnowledgeAgent.shared_azureaisearch.c7c4060aca9d453ab076730b018d23c1">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_connectionreference>
+</botcomponent_connectionreferenceset>
