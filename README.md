@@ -53,7 +53,7 @@ Older samples and labs, largely focused on Power Virtual Agents, have been moved
 | [sso/](./sso/) | Single Sign-On with Entra ID and Okta |
 | [testing/](./testing/) | Functional testing (pytest) and load testing (JMeter) |
 | [ui/](./ui/) | Custom chat UIs and platform embed samples (ServiceNow, Power Apps, SharePoint) |
-| [EmployeeSelfServiceAgent/](./EmployeeSelfServiceAgent/) | Migrated to the [Employee Self-Service Agent Developer Kit](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples); legacy folder will be deleted by **December 31, 2026** |
+| [EmployeeSelfServiceAgent/](./EmployeeSelfServiceAgent/) | Migrated to the [Employee Self-Service Agent Developer Kit](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples); legacy folder will be deleted by **December 31, 2026** |
 
 ## Contributing
 
