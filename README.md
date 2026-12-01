@@ -8,7 +8,17 @@ description: Samples and artifacts for Microsoft Copilot Studio
 
 ## Employee Self-Service samples have moved
 
-> **Important:** The Employee Self-Service samples have migrated to the Employee Self-Service Agent Developer Kit. Use the [`main-ca` branch samples for Custom Engine Agent (CEA) and Declarative Agent (DA) Preview](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples), or the [`main` branch samples for Declarative Agent (DA) GA](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples). The legacy [`EmployeeSelfServiceAgent/`](./EmployeeSelfServiceAgent/) folder in this repository will be deleted by **December 31, 2026**. Use the migrated samples and update your bookmarks before that date. This retirement applies only to the Employee Self-Service samples, not the rest of this repository.
+> **Important:** The old [`EmployeeSelfServiceAgent/`](./EmployeeSelfServiceAgent/) folder will be deleted by **December 31, 2026**. The rest of this repository is not affected.
+
+You can now find these samples in the **Employee Self-Service Agent Developer Kit (ADK)**. Choose the link that matches your agent:
+
+| Your agent | New sample location |
+| --- | --- |
+| Custom Engine Agent (CEA) | [Browse CEA samples (`main-ca` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples) |
+| Declarative Agent (DA) Preview | [Browse DA Preview samples (`main-ca` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples) |
+| Declarative Agent (DA), generally available (GA) | [Browse DA GA samples (`main` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples) |
+
+Please use the ADK samples and update your bookmarks before the old folder is deleted.
 
 ## Overview
 
@@ -53,7 +63,7 @@ Older samples and labs, largely focused on Power Virtual Agents, have been moved
 | [sso/](./sso/) | Single Sign-On with Entra ID and Okta |
 | [testing/](./testing/) | Functional testing (pytest) and load testing (JMeter) |
 | [ui/](./ui/) | Custom chat UIs and platform embed samples (ServiceNow, Power Apps, SharePoint) |
-| [EmployeeSelfServiceAgent/](./EmployeeSelfServiceAgent/) | Migrated to the Employee Self-Service Agent Developer Kit: [`main-ca` for Custom Engine Agent (CEA) and Declarative Agent (DA) Preview](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples); [`main` for Declarative Agent (DA) GA](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples). Legacy folder will be deleted by **December 31, 2026**. |
+| [EmployeeSelfServiceAgent/](./EmployeeSelfServiceAgent/) | Moved to ADK: [CEA and DA Preview (`main-ca`)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples) or [DA GA (`main`)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples). Old folder will be deleted by **December 31, 2026**. |
 
 ## Contributing
 

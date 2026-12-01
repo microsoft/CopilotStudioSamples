@@ -7,7 +7,17 @@ description: Employee Self-Service samples for Microsoft Copilot Studio
 ---
 # Employee Self-Service Agent
 
-> **Important:** These samples have migrated to the Employee Self-Service Agent Developer Kit. Use the [`main-ca` branch samples for Custom Engine Agent (CEA) and Declarative Agent (DA) Preview](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples), or the [`main` branch samples for Declarative Agent (DA) GA](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples). This legacy `EmployeeSelfServiceAgent/` folder will be deleted by **December 31, 2026**. Use the migrated samples and update your bookmarks before that date.
+> **Important:** This old `EmployeeSelfServiceAgent/` folder will be deleted by **December 31, 2026**.
+
+You can now find these samples in the **Employee Self-Service Agent Developer Kit (ADK)**. Choose the link that matches your agent:
+
+| Your agent | New sample location |
+| --- | --- |
+| Custom Engine Agent (CEA) | [Browse CEA samples (`main-ca` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples) |
+| Declarative Agent (DA) Preview | [Browse DA Preview samples (`main-ca` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples) |
+| Declarative Agent (DA), generally available (GA) | [Browse DA GA samples (`main` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples) |
+
+Please use the ADK samples and update your bookmarks before this folder is deleted.
 
 Copilot Studio topics for employee self-service scenarios integrating with Workday and facilities management systems.
 
