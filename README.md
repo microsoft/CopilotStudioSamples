@@ -8,7 +8,7 @@ description: Samples and artifacts for Microsoft Copilot Studio
 
 ## Employee Self-Service samples have moved
 
-> **Important:** The Employee Self-Service samples have migrated to the [Employee Self-Service Agent Developer Kit samples](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples). The legacy [`EmployeeSelfServiceAgent/`](./EmployeeSelfServiceAgent/) folder in this repository will be deleted by **December 31, 2026**. Use the migrated samples and update your bookmarks before that date. This retirement applies only to the Employee Self-Service samples, not the rest of this repository.
+> **Important:** The Employee Self-Service samples have migrated to the Employee Self-Service Agent Developer Kit. Use the [`main-ca` branch samples for Custom Engine Agent (CEA) and Declarative Agent (DA) Preview](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples), or the [`main` branch samples for Declarative Agent (DA) GA](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples). The legacy [`EmployeeSelfServiceAgent/`](./EmployeeSelfServiceAgent/) folder in this repository will be deleted by **December 31, 2026**. Use the migrated samples and update your bookmarks before that date. This retirement applies only to the Employee Self-Service samples, not the rest of this repository.
 
 ## Overview
 
