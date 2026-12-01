@@ -6,6 +6,10 @@ description: Samples and artifacts for Microsoft Copilot Studio
 ---
 # Microsoft Copilot Studio Samples
 
+## Employee Self-Service samples have moved
+
+> **Important:** The Employee Self-Service samples have migrated to the [Employee Self-Service Agent Developer Kit samples](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples). The legacy [`EmployeeSelfServiceAgent/`](./EmployeeSelfServiceAgent/) folder in this repository will be deleted by **December 31, 2026**. Use the migrated samples and update your bookmarks before that date. This retirement applies only to the Employee Self-Service samples, not the rest of this repository.
+
 ## Overview
 
 This repository contains samples and artifacts for Microsoft Copilot Studio.
@@ -49,7 +53,7 @@ Older samples and labs, largely focused on Power Virtual Agents, have been moved
 | [sso/](./sso/) | Single Sign-On with Entra ID and Okta |
 | [testing/](./testing/) | Functional testing (pytest) and load testing (JMeter) |
 | [ui/](./ui/) | Custom chat UIs and platform embed samples (ServiceNow, Power Apps, SharePoint) |
-| [EmployeeSelfServiceAgent/](./EmployeeSelfServiceAgent/) | Workday and facilities management topics *(pending deprecation)* |
+| [EmployeeSelfServiceAgent/](./EmployeeSelfServiceAgent/) | Migrated to the [Employee Self-Service Agent Developer Kit](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples); legacy folder will be deleted by **December 31, 2026** |
 
 ## Contributing
 

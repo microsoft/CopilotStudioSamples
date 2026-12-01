@@ -7,9 +7,9 @@ description: Employee Self-Service samples for Microsoft Copilot Studio
 ---
 # Employee Self-Service Agent
 
-Copilot Studio topics for employee self-service scenarios integrating with Workday and facilities management systems.
+> **Important:** These samples have migrated to the [Employee Self-Service Agent Developer Kit samples](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples). This legacy `EmployeeSelfServiceAgent/` folder will be deleted by **December 31, 2026**. Use the migrated samples and update your bookmarks before that date.
 
-> This sample is pending reorganization and will be deprecated from the top level in a future update.
+Copilot Studio topics for employee self-service scenarios integrating with Workday and facilities management systems.
 
 ## Contents
 
