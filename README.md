@@ -6,6 +6,20 @@ description: Samples and artifacts for Microsoft Copilot Studio
 ---
 # Microsoft Copilot Studio Samples
 
+## Employee Self-Service samples have moved
+
+The Employee Self-Service samples have a new home in the **Employee Self-Service Agent Developer Kit (ADK)**. If you have been using the Workday or facilities management samples here, please use the ADK samples going forward.
+
+To help you find the right version, choose your agent type below. Custom Engine Agent (CEA) and Declarative Agent (DA) Preview samples are on the `main-ca` branch. Generally available (GA) Declarative Agent samples are on the `main` branch.
+
+| Your agent | New sample location |
+| --- | --- |
+| Custom Engine Agent (CEA) | [Browse CEA samples (`main-ca` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples) |
+| Declarative Agent (DA) Preview | [Browse DA Preview samples (`main-ca` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples) |
+| Declarative Agent (DA), generally available (GA) | [Browse DA GA samples (`main` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples) |
+
+> **Important:** The [`EmployeeSelfServiceAgent/`](./EmployeeSelfServiceAgent/) folder in this repository will be deleted by **December 31, 2026**. Please update your bookmarks and any links to these samples before that date so you can find them in their new location. This change applies only to the Employee Self-Service samples; the rest of this repository is not affected.
+
 ## Overview
 
 This repository contains samples and artifacts for Microsoft Copilot Studio.
@@ -49,7 +63,7 @@ Older samples and labs, largely focused on Power Virtual Agents, have been moved
 | [sso/](./sso/) | Single Sign-On with Entra ID and Okta |
 | [testing/](./testing/) | Functional testing (pytest) and load testing (JMeter) |
 | [ui/](./ui/) | Custom chat UIs and platform embed samples (ServiceNow, Power Apps, SharePoint) |
-| [EmployeeSelfServiceAgent/](./EmployeeSelfServiceAgent/) | Workday and facilities management topics *(pending deprecation)* |
+| [EmployeeSelfServiceAgent/](./EmployeeSelfServiceAgent/) | These samples now live in the Employee Self-Service Agent Developer Kit. Choose [Custom Engine Agent (CEA) or Declarative Agent (DA) Preview samples on `main-ca`](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples), or [generally available (GA) Declarative Agent samples on `main`](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples). Please update your links before this folder is deleted by **December 31, 2026**. |
 
 ## Contributing
 
