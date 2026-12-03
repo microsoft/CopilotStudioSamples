@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "spfx-agent-office-client-side-solution",
+    "id": "017c374c-13ef-43e0-94a6-b393fe8d1080",
+    "version": "1.0.0.0",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "developer": {
+      "name": "Bartosz Wawrzyniak",
+      "websiteUrl": "https://makeflowsolutions.pl",
+      "privacyUrl": "",
+      "termsOfUseUrl": "",
+      "mpnId": "Undefined-1.23.2"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "Agent Office - a pixel-art view of your Copilot Studio agents"
+      },
+      "longDescription": {
+        "default": "A pixel-art office that shows what your Copilot Studio agents are doing right now, based on a SharePoint list the agents write to."
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": []
+    },
+    "features": [
+      {
+        "title": "Agent Office",
+        "description": "Activates the Agent Office web part.",
+        "id": "a1ccc82e-96df-4a23-8c00-d5f050a496a2",
+        "version": "1.0.0.0"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/agent-office.sppkg"
+  }
+}

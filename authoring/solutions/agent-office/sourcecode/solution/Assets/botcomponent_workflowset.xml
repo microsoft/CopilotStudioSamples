@@ -1,0 +1,8 @@
+<botcomponent_workflowset>
+  <botcomponent_workflow botcomponentid.schemaname="mfs_invoiceagent.tool.SaveInvoice" workflowid.workflowid="4a35e6f8-fc10-4432-9097-4c4688bff0c6">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_workflow>
+  <botcomponent_workflow botcomponentid.schemaname="mfs_invoiceagent.tool.ReportStatus" workflowid.workflowid="6a638db0-1cd5-4d4a-8096-523904ca161e">
+    <iscustomizable>1</iscustomizable>
+  </botcomponent_workflow>
+</botcomponent_workflowset>
