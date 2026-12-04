@@ -28,3 +28,4 @@ Copilot Studio topics for employee self-service scenarios integrating with Workd
 | [ESSEvaluationSamples/](./ESSEvaluationSamples/) | Evaluation test sets for ESS agent scenarios |
 | [Facilities/](./Facilities/) | Facilities management topics (tickets, dining, guests, vehicles) |
 | [Workday/](./Workday/) | Workday HR integration topics (employee and manager scenarios) |
+| [WorkdayDA/](./WorkdayDA/) | Workday HR integration topics for Declarative Agent (DA) Preview (employee and manager scenarios) |
