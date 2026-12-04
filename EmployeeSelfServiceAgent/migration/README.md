@@ -29,6 +29,10 @@ The ESS evaluation resources have been migrated to [ESS Evaluation Samples in AD
 
 In ADK, both `StarterTestSets/` and `TemplatedTestSets/` are grouped under `Resources/`. The 24 CSV test sets and both reference documents retain their original contents.
 
+## Development during migration
+
+Through **December 31, 2026**, any changes or new development to these ESS samples must be reflected in **both CopilotStudioSamples and the corresponding ADK samples**. Keep both copies in sync throughout the transition, using the ADK locations listed above for each sample.
+
 ## Update your references
 
 1. Open the ADK samples for your agent type using the table above, or follow the Facilities or evaluation links in this guide.
