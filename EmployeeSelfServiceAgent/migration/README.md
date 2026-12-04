@@ -25,13 +25,13 @@ The `EmployeeSelfServiceAgent/Facilities/` samples have already been migrated to
 
 ## ESS evaluation samples
 
-The `EmployeeSelfServiceAgent/ESSEvaluationSamples/` resources are being migrated to `samples/ESSEvaluationSamples/` in ADK's `main-ca` branch through [ADK migration PR #546](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/pull/546). The PR is currently open; continue using the samples here until it is merged.
+The ESS evaluation resources are moving to `samples/ESSEvaluationSamples/` in ADK's `main-ca` branch. Continue using the [current evaluation samples](../ESSEvaluationSamples/) until the new location is available in [ADK samples](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples).
 
-You can [preview the evaluation samples in the migration branch](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/samples/migrate-ess-evaluation-samples/samples/ESSEvaluationSamples). In ADK, both `StarterTestSets/` and `TemplatedTestSets/` are grouped under `Resources/`. The 24 CSV test sets and both reference documents retain their original contents.
+In ADK, both `StarterTestSets/` and `TemplatedTestSets/` are grouped under `Resources/`. The 24 CSV test sets and both reference documents retain their original contents.
 
 ## Update your references
 
-1. Open the ADK samples for your agent type using the table above, or follow the Facilities or evaluation links in this guide. For evaluation samples, wait for the migration PR to merge before switching your references to `main-ca`.
+1. Open the ADK samples for your agent type using the table above, or follow the Facilities or evaluation links in this guide. For evaluation samples, update your references when the new location becomes available.
 2. Find the sample you use and follow its README for prerequisites, setup, and testing instructions.
 3. Update your bookmarks and any links in your documentation to point to the corresponding ADK sample before December 31, 2026.
 
