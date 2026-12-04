@@ -5,21 +5,22 @@ has_children: true
 has_toc: false
 description: Employee Self-Service samples for Microsoft Copilot Studio
 ---
+<table class="important">
+<tr><th align="left"><h3>🔴 Important</h3></th></tr>
+<tr><td>
+<p><strong>This <code>EmployeeSelfServiceAgent/</code> folder will be deleted by December 31, 2026.</strong></p>
+<p>Please update your bookmarks and any links to these samples before that date so you can find them in their new location.</p>
+<p><a href="./migration/"><strong>Read the migration guide for new sample locations and instructions.</strong></a></p>
+</td></tr>
+</table>
+
 # Employee Self-Service Agent
 
-The Employee Self-Service samples have a new home in the **Employee Self-Service Agent Developer Kit (ADK)**. If you have been using the Workday or facilities management samples here, please use the ADK samples going forward.
-
-To help you find the right version, choose your agent type below. Custom Engine Agent (CEA) and Declarative Agent (DA) Preview samples are on the `main-ca` branch. Generally available (GA) Declarative Agent samples are on the `main` branch.
-
-| Your agent | New sample location |
-| --- | --- |
-| Custom Engine Agent (CEA) | [Browse CEA samples (`main-ca` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples) |
-| Declarative Agent (DA) Preview | [Browse DA Preview samples (`main-ca` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main-ca/samples) |
-| Declarative Agent (DA), generally available (GA) | [Browse DA GA samples (`main` branch)](https://github.com/microsoft/Employee-Self-Service-Agent-Developer-Kit/tree/main/samples) |
-
-> **Important:** This `EmployeeSelfServiceAgent/` folder will be deleted by **December 31, 2026**. Please update your bookmarks and any links to these samples before that date so you can find them in their new location.
-
 Copilot Studio topics for employee self-service scenarios integrating with Workday and facilities management systems.
+
+## Development during migration
+
+Through **December 31, 2026**, any changes or new development to these ESS samples must be reflected in **both CopilotStudioSamples and the corresponding ADK samples**. Keep both copies in sync throughout the transition. See the [migration guide](./migration/) for the corresponding ADK locations.
 
 ## Contents
 
@@ -27,4 +28,6 @@ Copilot Studio topics for employee self-service scenarios integrating with Workd
 |--------|-------------|
 | [ESSEvaluationSamples/](./ESSEvaluationSamples/) | Evaluation test sets for ESS agent scenarios |
 | [Facilities/](./Facilities/) | Facilities management topics (tickets, dining, guests, vehicles) |
+| [migration/](./migration/) | Migration guide with ADK sample locations and instructions for updating references |
 | [Workday/](./Workday/) | Workday HR integration topics (employee and manager scenarios) |
+| [WorkdayDA/](./WorkdayDA/) | Workday HR integration topics for Declarative Agent (DA) Preview (employee and manager scenarios) |
