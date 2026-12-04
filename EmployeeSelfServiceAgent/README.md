@@ -10,6 +10,7 @@ description: Employee Self-Service samples for Microsoft Copilot Studio
 <tr><td>
 <p><strong>This <code>EmployeeSelfServiceAgent/</code> folder will be deleted by December 31, 2026.</strong></p>
 <p>Please update your bookmarks and any links to these samples before that date so you can find them in their new location.</p>
+<p><a href="./migration/"><strong>Read the migration guide for new sample locations and instructions.</strong></a></p>
 </td></tr>
 </table>
 
