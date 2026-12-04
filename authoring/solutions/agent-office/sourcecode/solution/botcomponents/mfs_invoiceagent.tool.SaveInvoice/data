@@ -1,0 +1,31 @@
+kind: WorkflowTool
+workflowId: 4a35e6f8-fc10-4432-9097-4c4688bff0c6
+toolInputs:
+  - name: text
+    displayName: MessageId
+    description: ID of the e-mail message with the invoice (from the trigger data)
+
+  - name: text_1
+    displayName: Sender
+    description: Sender's e-mail address
+
+  - name: text_2
+    displayName: Supplier
+    description: Supplier name from the invoice
+
+  - name: text_3
+    displayName: InvoiceNumber
+    description: Invoice number, e.g. INV/09/2026
+
+  - name: text_4
+    displayName: Amount
+    description: Gross amount, digits only, dot as the decimal separator, e.g. 12400.00
+
+toolOutputs:
+  - name: result
+    displayName: result
+
+connectionProperties:
+  $kind: ConnectionProperties
+  diagnostics:
+  mode: Maker

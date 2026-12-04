@@ -1,0 +1,11 @@
+<botcomponent schemaname="mfs_invoiceagent.tool.ReportStatus">
+  <componenttype>9</componenttype>
+  <description>Writes the agent's current step to the AgentStatus list (Agent Office).</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Agent Office - Report status</name>
+  <parentbotid>
+    <schemaname>mfs_invoiceagent</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

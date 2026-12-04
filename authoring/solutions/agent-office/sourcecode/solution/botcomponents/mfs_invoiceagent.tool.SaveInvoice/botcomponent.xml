@@ -1,0 +1,11 @@
+<botcomponent schemaname="mfs_invoiceagent.tool.SaveInvoice">
+  <componenttype>9</componenttype>
+  <description>Saves invoice attachments in SharePoint, asks for approval above the limit and moves the files to the target folder.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Agent Office - Save invoice and ask for approval</name>
+  <parentbotid>
+    <schemaname>mfs_invoiceagent</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

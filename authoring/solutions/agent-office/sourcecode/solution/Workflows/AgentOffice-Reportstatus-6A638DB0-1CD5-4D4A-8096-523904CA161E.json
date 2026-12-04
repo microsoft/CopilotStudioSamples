@@ -1,0 +1,162 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mfs_agentoffice_sharepoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "State",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "One of: working, waiting_approval, waiting_chat, error, idle",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_1": {
+                  "title": "Description",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Short description of the current step, e.g. Reading the message Invoice 09/2026",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_2": {
+                  "title": "Sender",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "E-mail address of the sender of the message that started the agent",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_3": {
+                  "title": "RunId",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "ID of the e-mail message that started the agent",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text",
+                "text_1",
+                "text_2",
+                "text_3"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Sender": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Sender",
+                "type": "string",
+                "value": "@triggerBody()?['text_2']"
+              }
+            ]
+          },
+          "runAfter": {}
+        },
+        "RunId": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "RunId",
+                "type": "string",
+                "value": "@triggerBody()?['text_3']"
+              }
+            ]
+          },
+          "runAfter": {
+            "Sender": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Save_status": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "PostItem"
+            },
+            "parameters": {
+              "dataset": "__SITE_URL__",
+              "table": "__LIST_ID__",
+              "item/Title": "@{take(triggerBody()?['text_1'], 60)}",
+              "item/AgentId": "__AGENT_KEY__",
+              "item/State/Value": "@{triggerBody()?['text']}",
+              "item/Task": "@{triggerBody()?['text_1']}",
+              "item/Trigger": "@{concat('E-mail from ', variables('Sender'))}",
+              "item/RunId": "@{variables('RunId')}"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "RunId": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Reply_to_agent": {
+          "type": "Response",
+          "kind": "Skills",
+          "inputs": {
+            "statusCode": 200,
+            "body": {
+              "result": "Status saved"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "result": {
+                  "title": "result",
+                  "x-ms-dynamically-added": true,
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "runAfter": {
+            "Save_status": [
+              "Succeeded",
+              "Failed"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}
