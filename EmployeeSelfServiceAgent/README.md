@@ -28,5 +28,6 @@ Through **December 31, 2026**, any changes or new development to these ESS sampl
 |--------|-------------|
 | [ESSEvaluationSamples/](./ESSEvaluationSamples/) | Evaluation test sets for ESS agent scenarios |
 | [Facilities/](./Facilities/) | Facilities management topics (tickets, dining, guests, vehicles) |
+| [migration/](./migration/) | Migration guide with ADK sample locations and instructions for updating references |
 | [Workday/](./Workday/) | Workday HR integration topics (employee and manager scenarios) |
 | [WorkdayDA/](./WorkdayDA/) | Workday HR integration topics for Declarative Agent (DA) Preview (employee and manager scenarios) |
