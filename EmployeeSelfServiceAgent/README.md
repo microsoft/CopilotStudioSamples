@@ -5,9 +5,13 @@ has_children: true
 has_toc: false
 description: Employee Self-Service samples for Microsoft Copilot Studio
 ---
-<blockquote class="important">
-<p><strong>🟣 Important:</strong> This <code>EmployeeSelfServiceAgent/</code> folder will be deleted by <strong>December 31, 2026</strong>. Please update your bookmarks and any links to these samples before that date so you can find them in their new location.</p>
-</blockquote>
+<table class="important">
+<tr><th align="left"><h3>🔴 Important</h3></th></tr>
+<tr><td>
+<p><strong>This <code>EmployeeSelfServiceAgent/</code> folder will be deleted by December 31, 2026.</strong></p>
+<p>Please update your bookmarks and any links to these samples before that date so you can find them in their new location.</p>
+</td></tr>
+</table>
 
 # Employee Self-Service Agent
 
