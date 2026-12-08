@@ -1,0 +1,263 @@
+{
+    "definition": {
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "triggers": {
+            "When_a_HTTP_request_is_received": {
+                "type": "Request",
+                "kind": "Http"
+            }
+        },
+        "actions": {
+            "Get_files_properties_for_all_items_in_the_library": {
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['sharepointonline']['connectionId']"
+                        }
+                    },
+                    "method": "get",
+                    "path": "/datasets/@{encodeURIComponent(encodeURIComponent(parameters('SharepointSiteAddress_template')))}/tables/@{encodeURIComponent(encodeURIComponent(parameters('SharepointLibraryName_template')))}/getfileitems",
+                    "queries": {
+                        "viewScopeOption": "RecursiveAll"
+                    }
+                },
+                "runAfter": {}
+            },
+            "For_each_item_in_the_library": {
+                "type": "Foreach",
+                "foreach": "@body('Get_files_properties_for_all_items_in_the_library')?['value']",
+                "actions": {
+                    "If_this_is_a_File": {
+                        "type": "If",
+                        "expression": {
+                            "and": [
+                                {
+                                    "equals": [
+                                        "@items('For_each_item_in_the_library')['{IsFolder}']",
+                                        false
+                                    ]
+                                }
+                            ]
+                        },
+                        "actions": {
+                            "Get_file_content": {
+                                "type": "ApiConnection",
+                                "inputs": {
+                                    "host": {
+                                        "connection": {
+                                            "name": "@parameters('$connections')['sharepointonline']['connectionId']"
+                                        }
+                                    },
+                                    "method": "get",
+                                    "path": "/datasets/@{encodeURIComponent(encodeURIComponent(parameters('SharepointSiteAddress_template')))}/files/@{encodeURIComponent(item()?['{Identifier}'])}/content",
+                                    "queries": {
+                                        "inferContentType": true
+                                    }
+                                }
+                            },
+                            "Parse_a_document": {
+                                "type": "ParseDocument",
+                                "inputs": {
+                                    "content": "@body('Get_file_content')"
+                                },
+                                "runAfter": {
+                                    "Get_file_content": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            },
+                            "Has_extracted_text": {
+                                "type": "If",
+                                "expression": {
+                                    "and": [
+                                        {
+                                            "greater": [
+                                                "@length(trim(coalesce(body('Parse_a_document')?['text'],'')))",
+                                                0
+                                            ]
+                                        }
+                                    ]
+                                },
+                                "actions": {
+                                    "Chunk_text": {
+                                        "type": "ChunkText",
+                                        "inputs": {
+                                            "chunkingStrategy": "TokenSize",
+                                            "text": "@body('Parse_a_document')?['text']",
+                                            "encodingModel": "cl100k_base",
+                                            "tokenSize": 512,
+                                            "pageOverlapLength": 100
+                                        },
+                                        "runAfter": {}
+                                    },
+                                    "Azure_OpenAI_-_Get_multiple_embeddings": {
+                                        "type": "ApiConnection",
+                                        "inputs": {
+                                            "host": {
+                                                "connection": {
+                                                    "name": "@parameters('$connections')['azureopenai_template']['connectionId']"
+                                                }
+                                            },
+                                            "method": "post",
+                                            "body": {
+                                                "input": "@body('Chunk_text')?['value']"
+                                            },
+                                            "path": "/deployments/@{encodeURIComponent(parameters('OpenAIModel_template'))}/multipleEmbeddings",
+                                            "queries": {
+                                                "api-version": "2023-05-15"
+                                            }
+                                        },
+                                        "runAfter": {
+                                            "Chunk_text": [
+                                                "Succeeded"
+                                            ]
+                                        }
+                                    },
+                                    "Select_embeddings_and_map_to_Index": {
+                                        "type": "Select",
+                                        "inputs": {
+                                            "from": "@range(0, length(body('Chunk_text')['value']))",
+                                            "select": {
+                                                "chunk": "@{body('Chunk_text')['value'][item()]}",
+                                                "title": "@{items('For_each_item_in_the_library')['{Name}']}",
+                                                "text_vector": "@body('Azure_OpenAI_-_Get_multiple_embeddings')['embeddings'][item()]",
+                                                "parent_id": "@{items('For_each_item_in_the_library')['{FullPath}']}",
+                                                "chunk_id": "@{concat('c_', replace(replace(replace(base64(items('For_each_item_in_the_library')?['{FullPath}']), '+', '-'), '/', '_'), '=', ''), '_', string(item()))}",
+                                                "source_url": "@{items('For_each_item_in_the_library')?['{Link}']}"
+                                            }
+                                        },
+                                        "runAfter": {
+                                            "Azure_OpenAI_-_Get_multiple_embeddings": [
+                                                "Succeeded"
+                                            ]
+                                        }
+                                    },
+                                    "Index_multiple_documents": {
+                                        "type": "ApiConnection",
+                                        "inputs": {
+                                            "host": {
+                                                "connection": {
+                                                    "name": "@parameters('$connections')['azureaisearch_template']['connectionId']"
+                                                }
+                                            },
+                                            "method": "post",
+                                            "body": "@body('Select_embeddings_and_map_to_Index')",
+                                            "path": "/indexDocuments",
+                                            "queries": {
+                                                "indexName": "@parameters('AISearchIndexName_template')"
+                                            }
+                                        },
+                                        "runAfter": {
+                                            "Select_embeddings_and_map_to_Index": [
+                                                "Succeeded"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "else": {
+                                    "actions": {
+                                        "No_extracted_text": {
+                                            "type": "Compose",
+                                            "inputs": "@concat('No extracted text: ', items('For_each_item_in_the_library')?['{FullPath}'])",
+                                            "runAfter": {}
+                                        }
+                                    }
+                                },
+                                "runAfter": {
+                                    "Parse_a_document": [
+                                        "Succeeded"
+                                    ]
+                                }
+                            }
+                        },
+                        "else": {
+                            "actions": {
+                                "No_action_needed_for_Folder": {
+                                    "type": "Compose",
+                                    "inputs": "No action needed for Folder"
+                                }
+                            }
+                        }
+                    }
+                },
+                "runAfter": {
+                    "Get_files_properties_for_all_items_in_the_library": [
+                        "Succeeded"
+                    ]
+                }
+            }
+        },
+        "outputs": {},
+        "parameters": {
+            "AISearchIndexName": {
+                "defaultValue": "",
+                "type": "String"
+            },
+            "OpenAIModel": {
+                "defaultValue": "",
+                "type": "String"
+            },
+            "SharepointSiteAddress": {
+                "defaultValue": "",
+                "type": "String"
+            },
+            "SharepointLibraryName": {
+                "defaultValue": "",
+                "type": "String"
+            },
+            "AISearchIndexName_template": {
+                "type": "String"
+            },
+            "OpenAIModel_template": {
+                "type": "String"
+            },
+            "SharepointSiteAddress_template": {
+                "type": "String"
+            },
+            "SharepointLibraryName_template": {
+                "type": "String"
+            },
+            "$connections": {
+                "type": "Object",
+                "defaultValue": {}
+            }
+        }
+    },
+    "parameters": {
+        "AISearchIndexName_template": {
+            "value": "<index-name>"
+        },
+        "OpenAIModel_template": {
+            "value": "text-embedding-3-small"
+        },
+        "SharepointSiteAddress_template": {
+            "value": "https://contoso.sharepoint.com/sites/<site>"
+        },
+        "SharepointLibraryName_template": {
+            "value": "<library display name>"
+        },
+        "$connections": {
+            "type": "Object",
+            "value": {
+                "sharepointonline": {
+                    "id": "/subscriptions/<subscription-id>/providers/Microsoft.Web/locations/<region>/managedApis/sharepointonline",
+                    "connectionId": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/connections/<sharepoint-connection>",
+                    "connectionName": "<sharepoint-connection>",
+                    "connectionProperties": {}
+                },
+                "azureopenai_template": {
+                    "id": "/subscriptions/<subscription-id>/providers/Microsoft.Web/locations/<region>/managedApis/azureopenai",
+                    "connectionId": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/connections/<aoai-connection>",
+                    "connectionProperties": {}
+                },
+                "azureaisearch_template": {
+                    "id": "/subscriptions/<subscription-id>/providers/Microsoft.Web/locations/<region>/managedApis/azureaisearch",
+                    "connectionId": "/subscriptions/<subscription-id>/resourceGroups/<resource-group>/providers/Microsoft.Web/connections/<search-connection>",
+                    "connectionProperties": {}
+                }
+            }
+        }
+    }
+}
