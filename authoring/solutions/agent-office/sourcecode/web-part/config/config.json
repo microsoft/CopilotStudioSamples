@@ -1,0 +1,18 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/config.2.0.schema.json",
+  "version": "2.0",
+  "bundles": {
+    "agent-office-web-part": {
+      "components": [
+        {
+          "entrypoint": "./lib/webparts/agentOffice/AgentOfficeWebPart.js",
+          "manifest": "./src/webparts/agentOffice/AgentOfficeWebPart.manifest.json"
+        }
+      ]
+    }
+  },
+  "externals": {},
+  "localizedResources": {
+    "AgentOfficeWebPartStrings": "lib/webparts/agentOffice/loc/{locale}.js"
+  }
+}

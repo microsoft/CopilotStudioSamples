@@ -1,0 +1,115 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mfs_agentoffice_outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mfs_agentoffice_sharepoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_microsoftcopilotstudio": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mfs_agentoffice_copilotstudio"
+        },
+        "api": {
+          "name": "shared_microsoftcopilotstudio"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "New_email_with_invoice": {
+          "type": "OpenApiConnectionNotification",
+          "splitOn": "@triggerOutputs()?['body/value']",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+              "connectionName": "shared_office365",
+              "operationId": "OnNewEmailV3"
+            },
+            "parameters": {
+              "folderPath": "Inbox",
+              "importance": "Any",
+              "fetchOnlyWithAttachment": true,
+              "includeAttachments": false,
+              "subjectFilter": "Invoice"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      },
+      "actions": {
+        "Status_new_email": {
+          "type": "OpenApiConnection",
+          "runAfter": {},
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "PostItem"
+            },
+            "parameters": {
+              "dataset": "__SITE_URL__",
+              "table": "__LIST_ID__",
+              "item/Title": "@{take(concat('New e-mail: ', triggerOutputs()?['body/subject']), 60)}",
+              "item/AgentId": "__AGENT_KEY__",
+              "item/State/Value": "working",
+              "item/Task": "@{concat('New e-mail: \"', triggerOutputs()?['body/subject'], '\"')}",
+              "item/Trigger": "@{concat('E-mail from ', triggerOutputs()?['body/from'])}",
+              "item/RunId": "@{triggerOutputs()?['body/id']}"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        },
+        "Send_to_agent": {
+          "type": "OpenApiConnection",
+          "runAfter": {
+            "Status_new_email": [
+              "Succeeded",
+              "Failed"
+            ]
+          },
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_microsoftcopilotstudio",
+              "connectionName": "shared_microsoftcopilotstudio",
+              "operationId": "ExecuteCopilot"
+            },
+            "parameters": {
+              "Copilot": "mfs_invoiceagent",
+              "body/message": "A new e-mail with an invoice has arrived. Handle it according to your instructions.\nMessage ID: @{triggerOutputs()?['body/id']}\nSender: @{triggerOutputs()?['body/from']}\nSubject: @{triggerOutputs()?['body/subject']}\nBody: @{triggerOutputs()?['body/bodyPreview']}"
+            },
+            "authentication": "@parameters('$authentication')"
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

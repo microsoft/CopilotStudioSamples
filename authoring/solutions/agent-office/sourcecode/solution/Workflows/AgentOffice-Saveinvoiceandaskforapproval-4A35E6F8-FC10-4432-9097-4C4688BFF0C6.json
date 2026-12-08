@@ -1,0 +1,666 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_sharepointonline": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mfs_agentoffice_sharepoint"
+        },
+        "api": {
+          "name": "shared_sharepointonline"
+        }
+      },
+      "shared_office365": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mfs_agentoffice_outlook"
+        },
+        "api": {
+          "name": "shared_office365"
+        }
+      },
+      "shared_approvals": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "mfs_agentoffice_approvals"
+        },
+        "api": {
+          "name": "shared_approvals"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "MessageId",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "ID of the e-mail message with the invoice (from the trigger data)",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_1": {
+                  "title": "Sender",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Sender's e-mail address",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_2": {
+                  "title": "Supplier",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Supplier name from the invoice",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_3": {
+                  "title": "InvoiceNumber",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Invoice number, e.g. INV/09/2026",
+                  "x-ms-content-hint": "TEXT"
+                },
+                "text_4": {
+                  "title": "Amount",
+                  "type": "string",
+                  "x-ms-dynamically-added": true,
+                  "description": "Gross amount, digits only, dot as the decimal separator, e.g. 12400.00",
+                  "x-ms-content-hint": "TEXT"
+                }
+              },
+              "required": [
+                "text",
+                "text_1",
+                "text_2",
+                "text_3",
+                "text_4"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Sender": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Sender",
+                "type": "string",
+                "value": "@triggerBody()?['text_1']"
+              }
+            ]
+          },
+          "runAfter": {}
+        },
+        "RunId": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "RunId",
+                "type": "string",
+                "value": "@triggerBody()?['text']"
+              }
+            ]
+          },
+          "runAfter": {
+            "Sender": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Folder": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Folder",
+                "type": "string",
+                "value": "@{concat('/Invoices/To approve/', formatDateTime(convertFromUtc(utcNow(), '__TIME_ZONE__'), 'yyyy-MM'), ' ', trim(replace(replace(replace(replace(triggerBody()?['text_2'], '/', '-'), '\\', '-'), ':', ''), '\"', '')))}"
+              }
+            ]
+          },
+          "runAfter": {
+            "RunId": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Files": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Files",
+                "type": "array",
+                "value": []
+              }
+            ]
+          },
+          "runAfter": {
+            "Folder": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Decision": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Decision",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          },
+          "runAfter": {
+            "Files": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Target": {
+          "type": "InitializeVariable",
+          "inputs": {
+            "variables": [
+              {
+                "name": "Target",
+                "type": "string",
+                "value": ""
+              }
+            ]
+          },
+          "runAfter": {
+            "Decision": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Process": {
+          "type": "Scope",
+          "actions": {
+            "Status_start": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PostItem"
+                },
+                "parameters": {
+                  "dataset": "__SITE_URL__",
+                  "table": "__LIST_ID__",
+                  "item/Title": "@{take(concat('Getting the attachments of the e-mail from ', variables('Sender')), 60)}",
+                  "item/AgentId": "__AGENT_KEY__",
+                  "item/State/Value": "working",
+                  "item/Task": "@{concat('Getting the attachments of the e-mail from ', variables('Sender'))}",
+                  "item/Trigger": "@{concat('E-mail from ', variables('Sender'))}",
+                  "item/RunId": "@{variables('RunId')}"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {}
+            },
+            "Get_email": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                  "connectionName": "shared_office365",
+                  "operationId": "GetEmailV2"
+                },
+                "parameters": {
+                  "messageId": "@triggerBody()?['text']",
+                  "includeAttachments": true
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Status_start": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Attachments": {
+              "type": "Query",
+              "inputs": {
+                "from": "@body('Get_email')?['attachments']",
+                "where": "@not(equals(item()?['isInline'], true))"
+              },
+              "runAfter": {
+                "Get_email": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "For_each_attachment": {
+              "type": "Foreach",
+              "foreach": "@body('Attachments')",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "Status_uploading": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PostItem"
+                    },
+                    "parameters": {
+                      "dataset": "__SITE_URL__",
+                      "table": "__LIST_ID__",
+                      "item/Title": "@{take(concat('Uploading ', items('For_each_attachment')?['name'], ' to ', variables('Folder')), 60)}",
+                      "item/AgentId": "__AGENT_KEY__",
+                      "item/State/Value": "working",
+                      "item/Task": "@{concat('Uploading ', items('For_each_attachment')?['name'], ' to ', variables('Folder'))}",
+                      "item/Trigger": "@{concat('E-mail from ', variables('Sender'))}",
+                      "item/RunId": "@{variables('RunId')}"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                },
+                "Create_file": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "CreateFile"
+                    },
+                    "parameters": {
+                      "dataset": "__SITE_URL__",
+                      "folderPath": "@variables('Folder')",
+                      "name": "@items('For_each_attachment')?['name']",
+                      "body": "@base64ToBinary(items('For_each_attachment')?['contentBytes'])"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {
+                    "Status_uploading": [
+                      "Succeeded"
+                    ]
+                  },
+                  "runtimeConfiguration": {
+                    "contentTransfer": {
+                      "transferMode": "Chunked"
+                    }
+                  }
+                },
+                "Remember_file": {
+                  "type": "AppendToArrayVariable",
+                  "inputs": {
+                    "name": "Files",
+                    "value": "@body('Create_file')?['Id']"
+                  },
+                  "runAfter": {
+                    "Create_file": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "runAfter": {
+                "Attachments": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Reply_to_agent": {
+              "type": "Response",
+              "kind": "Skills",
+              "inputs": {
+                "statusCode": 200,
+                "body": {
+                  "result": "@{concat('Saved ', string(length(body('Attachments'))), ' file(s) in ', variables('Folder'), if(greater(float(replace(replace(triggerBody()?['text_4'], ' ', ''), ',', '')), __LIMIT__), '. The amount is above the limit, an approval request was sent.', '. The amount is below the limit, the invoice will be approved automatically.'))}"
+                },
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "title": "result",
+                      "x-ms-dynamically-added": true,
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "For_each_attachment": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Needs_approval": {
+              "type": "If",
+              "expression": {
+                "and": [
+                  {
+                    "greater": [
+                      "@float(replace(replace(triggerBody()?['text_4'], ' ', ''), ',', ''))",
+                      "__LIMIT__"
+                    ]
+                  }
+                ]
+              },
+              "actions": {
+                "Status_waiting_for_approval": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "PostItem"
+                    },
+                    "parameters": {
+                      "dataset": "__SITE_URL__",
+                      "table": "__LIST_ID__",
+                      "item/Title": "@{take(concat('Waiting for approval: payment of ', triggerBody()?['text_4'], ' __CURRENCY__ to ', triggerBody()?['text_2']), 60)}",
+                      "item/AgentId": "__AGENT_KEY__",
+                      "item/State/Value": "waiting_approval",
+                      "item/Task": "@{concat('Waiting for approval: payment of ', triggerBody()?['text_4'], ' __CURRENCY__ to ', triggerBody()?['text_2'])}",
+                      "item/Trigger": "@{concat('E-mail from ', variables('Sender'))}",
+                      "item/RunId": "@{variables('RunId')}",
+                      "item/ActionUrl": "@{concat('https://make.powerautomate.com/environments/', workflow()?['tags']?['environmentName'], '/approvals/received')}"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {}
+                },
+                "Approval": {
+                  "type": "OpenApiConnectionWebhook",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_approvals",
+                      "connectionName": "shared_approvals",
+                      "operationId": "StartAndWaitForAnApproval"
+                    },
+                    "parameters": {
+                      "approvalType": "Basic",
+                      "WebhookApprovalCreationInput/title": "@{concat('Invoice ', triggerBody()?['text_3'], ' - ', triggerBody()?['text_2'], ' - ', triggerBody()?['text_4'], ' __CURRENCY__')}",
+                      "WebhookApprovalCreationInput/assignedTo": "__APPROVER__",
+                      "WebhookApprovalCreationInput/details": "@{concat('**Supplier:** ', triggerBody()?['text_2'], '\n\n**Invoice number:** ', triggerBody()?['text_3'], '\n\n**Amount:** ', triggerBody()?['text_4'], ' __CURRENCY__\n\n**Sender:** ', variables('Sender'), '\n\nThe amount is above the limit of ', string(__LIMIT__), ' __CURRENCY__, so the Invoice Agent asks for your decision.')}",
+                      "WebhookApprovalCreationInput/itemLink": "@{concat('__SITE_URL__', variables('Folder'))}",
+                      "WebhookApprovalCreationInput/itemLinkDescription": "Folder with the invoice",
+                      "WebhookApprovalCreationInput/enableNotifications": true,
+                      "WebhookApprovalCreationInput/enableReassignment": true
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runAfter": {
+                    "Status_waiting_for_approval": [
+                      "Succeeded"
+                    ]
+                  }
+                },
+                "Set_decision": {
+                  "type": "SetVariable",
+                  "inputs": {
+                    "name": "Decision",
+                    "value": "@body('Approval')?['outcome']"
+                  },
+                  "runAfter": {
+                    "Approval": [
+                      "Succeeded"
+                    ]
+                  }
+                }
+              },
+              "else": {
+                "actions": {
+                  "Status_auto": {
+                    "type": "OpenApiConnection",
+                    "inputs": {
+                      "host": {
+                        "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                        "connectionName": "shared_sharepointonline",
+                        "operationId": "PostItem"
+                      },
+                      "parameters": {
+                        "dataset": "__SITE_URL__",
+                        "table": "__LIST_ID__",
+                        "item/Title": "@{take(concat('Amount ', triggerBody()?['text_4'], ' __CURRENCY__ is below the limit, approving automatically'), 60)}",
+                        "item/AgentId": "__AGENT_KEY__",
+                        "item/State/Value": "working",
+                        "item/Task": "@{concat('Amount ', triggerBody()?['text_4'], ' __CURRENCY__ is below the limit, approving automatically')}",
+                        "item/Trigger": "@{concat('E-mail from ', variables('Sender'))}",
+                        "item/RunId": "@{variables('RunId')}"
+                      },
+                      "authentication": "@parameters('$authentication')"
+                    },
+                    "runAfter": {}
+                  },
+                  "Set_decision_auto": {
+                    "type": "SetVariable",
+                    "inputs": {
+                      "name": "Decision",
+                      "value": "Approve"
+                    },
+                    "runAfter": {
+                      "Status_auto": [
+                        "Succeeded"
+                      ]
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Reply_to_agent": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Target_folder": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "Target",
+                "value": "@{concat(if(equals(variables('Decision'), 'Approve'), '/Invoices/Approved/', '/Invoices/Rejected/'), formatDateTime(convertFromUtc(utcNow(), '__TIME_ZONE__'), 'yyyy-MM'), ' ', trim(replace(replace(replace(replace(triggerBody()?['text_2'], '/', '-'), '\\', '-'), ':', ''), '\"', '')))}"
+              },
+              "runAfter": {
+                "Needs_approval": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Status_moving": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PostItem"
+                },
+                "parameters": {
+                  "dataset": "__SITE_URL__",
+                  "table": "__LIST_ID__",
+                  "item/Title": "@{take(concat('Moving the invoice to ', variables('Target')), 60)}",
+                  "item/AgentId": "__AGENT_KEY__",
+                  "item/State/Value": "working",
+                  "item/Task": "@{concat('Moving the invoice to ', variables('Target'))}",
+                  "item/Trigger": "@{concat('E-mail from ', variables('Sender'))}",
+                  "item/RunId": "@{variables('RunId')}"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Target_folder": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Copy_to_target": {
+              "type": "Foreach",
+              "foreach": "@body('Attachments')",
+              "runtimeConfiguration": {
+                "concurrency": {
+                  "repetitions": 1
+                }
+              },
+              "actions": {
+                "Create_target_file": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "CreateFile"
+                    },
+                    "parameters": {
+                      "dataset": "__SITE_URL__",
+                      "folderPath": "@variables('Target')",
+                      "name": "@items('Copy_to_target')?['name']",
+                      "body": "@base64ToBinary(items('Copy_to_target')?['contentBytes'])"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  },
+                  "runtimeConfiguration": {
+                    "contentTransfer": {
+                      "transferMode": "Chunked"
+                    }
+                  }
+                }
+              },
+              "runAfter": {
+                "Status_moving": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Delete_from_waiting": {
+              "type": "Foreach",
+              "foreach": "@variables('Files')",
+              "actions": {
+                "Delete_file": {
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                      "connectionName": "shared_sharepointonline",
+                      "operationId": "DeleteFile"
+                    },
+                    "parameters": {
+                      "dataset": "__SITE_URL__",
+                      "id": "@items('Delete_from_waiting')"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "runAfter": {
+                "Copy_to_target": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Notify_sender": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_office365",
+                  "connectionName": "shared_office365",
+                  "operationId": "SendEmailV2"
+                },
+                "parameters": {
+                  "emailMessage/To": "@variables('Sender')",
+                  "emailMessage/Subject": "@{concat('Invoice ', triggerBody()?['text_3'], if(equals(variables('Decision'), 'Approve'), ' - accepted', ' - rejected'))}",
+                  "emailMessage/Body": "<p>@{concat('Hello, invoice ', triggerBody()?['text_3'], ' from ', triggerBody()?['text_2'], ' for ', triggerBody()?['text_4'], ' __CURRENCY__ was ', if(equals(variables('Decision'), 'Approve'), 'accepted and saved.', 'rejected.'))}</p><p>Invoice Agent</p>",
+                  "emailMessage/Importance": "Normal"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Delete_from_waiting": [
+                  "Succeeded"
+                ]
+              }
+            },
+            "Status_done": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+                  "connectionName": "shared_sharepointonline",
+                  "operationId": "PostItem"
+                },
+                "parameters": {
+                  "dataset": "__SITE_URL__",
+                  "table": "__LIST_ID__",
+                  "item/Title": "@{take(concat('Invoice ', triggerBody()?['text_3'], if(equals(variables('Decision'), 'Approve'), ' approved', ' rejected'), ', saved in ', variables('Target')), 60)}",
+                  "item/AgentId": "__AGENT_KEY__",
+                  "item/State/Value": "idle",
+                  "item/Task": "@{concat('Invoice ', triggerBody()?['text_3'], if(equals(variables('Decision'), 'Approve'), ' approved', ' rejected'), ', saved in ', variables('Target'))}",
+                  "item/Trigger": "@{concat('E-mail from ', variables('Sender'))}",
+                  "item/RunId": "@{variables('RunId')}"
+                },
+                "authentication": "@parameters('$authentication')"
+              },
+              "runAfter": {
+                "Notify_sender": [
+                  "Succeeded"
+                ]
+              }
+            }
+          },
+          "runAfter": {
+            "Target": [
+              "Succeeded"
+            ]
+          }
+        },
+        "Status_error": {
+          "type": "OpenApiConnection",
+          "inputs": {
+            "host": {
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_sharepointonline",
+              "connectionName": "shared_sharepointonline",
+              "operationId": "PostItem"
+            },
+            "parameters": {
+              "dataset": "__SITE_URL__",
+              "table": "__LIST_ID__",
+              "item/Title": "@{take(concat('Error while processing invoice ', triggerBody()?['text_3'], '. Check the flow run history.'), 60)}",
+              "item/AgentId": "__AGENT_KEY__",
+              "item/State/Value": "error",
+              "item/Task": "@{concat('Error while processing invoice ', triggerBody()?['text_3'], '. Check the flow run history.')}",
+              "item/Trigger": "@{concat('E-mail from ', variables('Sender'))}",
+              "item/RunId": "@{variables('RunId')}"
+            },
+            "authentication": "@parameters('$authentication')"
+          },
+          "runAfter": {
+            "Process": [
+              "Failed",
+              "TimedOut"
+            ]
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

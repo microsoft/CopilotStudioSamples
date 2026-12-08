@@ -1,0 +1,9 @@
+<botcomponent schemaname="mfs_invoiceagent_FeedbackSettings">
+  <componenttype>18</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <parentbotid>
+    <schemaname>mfs_invoiceagent</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

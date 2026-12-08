@@ -1,0 +1,23 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "whichFolder": "subdir",
+    "solutionName": "spfx-agent-office",
+    "environment": "spo",
+    "packageManager": "npm",
+    "skipFeatureDeployment": true,
+    "useGulp": false,
+    "componentType": "webpart",
+    "template": "none",
+    "componentName": "AgentOffice",
+    "componentDescription": "Pixel-art office for Copilot Studio agents",
+    "plusBeta": false,
+    "isCreatingSolution": true,
+    "nodeVersion": "22.22.1",
+    "sdksVersions": {},
+    "version": "1.23.2",
+    "libraryName": "spfx-agent-office",
+    "libraryId": "017c374c-13ef-43e0-94a6-b393fe8d1080",
+    "solutionShortDescription": "Agent Office",
+    "isDomainIsolated": false
+  }
+}

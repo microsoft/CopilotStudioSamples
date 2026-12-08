@@ -1,0 +1,27 @@
+kind: WorkflowTool
+workflowId: 6a638db0-1cd5-4d4a-8096-523904ca161e
+toolInputs:
+  - name: text
+    displayName: State
+    description: "One of: working, waiting_approval, waiting_chat, error, idle"
+
+  - name: text_1
+    displayName: Description
+    description: Short description of the current step, e.g. Reading the message Invoice 09/2026
+
+  - name: text_2
+    displayName: Sender
+    description: E-mail address of the sender of the message that started the agent
+
+  - name: text_3
+    displayName: RunId
+    description: ID of the e-mail message that started the agent
+
+toolOutputs:
+  - name: result
+    displayName: result
+
+connectionProperties:
+  $kind: ConnectionProperties
+  diagnostics:
+  mode: Maker
