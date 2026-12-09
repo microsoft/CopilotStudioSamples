@@ -256,14 +256,17 @@ export class ChatControl
   }
 
   /**
-   * Converts a standard UUID to the format expected by Power Platform environment URLs.
-   * @param uuid The UUID to convert
-   * @returns Converted UUID with dot notation
+   * Converts a Power Platform environment ID to the host prefix used by environment API URLs.
+   * Works for regular environment IDs (GUID) and for default environments ("Default-<GUID>"):
+   * the ID is lowercased, dashes are removed and a dot is inserted before the last two characters,
+   * the same rule as getEnvironmentEndpoint in @microsoft/agents-copilotstudio-client.
+   * @param environmentId The environment ID to convert
+   * @returns Host prefix with dot notation
    */
-  public convertUUID(uuid: string): string {
-    const cleaned = uuid.replace(/-/g, "");
-    const mainPart = cleaned.slice(0, 30);
-    const decimalPart = cleaned.slice(30);
-    return `${mainPart}.${decimalPart}`;
+  public convertUUID(environmentId: string): string {
+    const cleaned = environmentId.trim().toLowerCase().replace(/-/g, "");
+    const mainPart = cleaned.slice(0, -2);
+    const suffix = cleaned.slice(-2);
+    return `${mainPart}.${suffix}`;
   }
 }
