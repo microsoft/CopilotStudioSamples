@@ -1,0 +1,11 @@
+<botcomponent schemaname="mpa_EngineeringKnowledgeAgent.gpt.default">
+  <componenttype>15</componenttype>
+  <description>Answers engineering questions from an engineering SharePoint library via Azure AI Search. Test data only.</description>
+  <iscustomizable>0</iscustomizable>
+  <name>Engineering Knowledge Agent</name>
+  <parentbotid>
+    <schemaname>mpa_EngineeringKnowledgeAgent</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

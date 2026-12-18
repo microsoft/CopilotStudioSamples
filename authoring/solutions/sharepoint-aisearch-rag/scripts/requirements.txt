@@ -1,0 +1,4 @@
+# Only generate_corpus.py needs these. The other scripts use the standard library.
+python-docx
+Pillow
+reportlab

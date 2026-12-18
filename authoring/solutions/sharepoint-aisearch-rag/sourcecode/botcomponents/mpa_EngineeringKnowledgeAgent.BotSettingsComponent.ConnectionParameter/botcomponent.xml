@@ -1,0 +1,9 @@
+<botcomponent schemaname="mpa_EngineeringKnowledgeAgent.BotSettingsComponent.ConnectionParameter">
+  <componenttype>18</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <parentbotid>
+    <schemaname>mpa_EngineeringKnowledgeAgent</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

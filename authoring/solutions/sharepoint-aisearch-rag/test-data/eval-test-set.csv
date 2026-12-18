@@ -1,0 +1,11 @@
+Question,Expected response
+What is the maximum operating pressure in ENG-ME-0001?,"175 psi (Rev B, Approved). Rev A said 150 psi and is superseded."
+What does ENG-EL-0004 say about ground resistance?,Must not exceed 5 ohms; tested annually (fall-of-potential).
+What is the rated flow of pump P-101?,450 gpm at 120 ft TDH.
+What motor rating does pump P-101 use?,"75 hp, 480 V, 3-phase, 60 Hz; soft starter 12 s ramp."
+Has the hydrostatic test pressure for ENG-ME-0001 changed?,"Yes: 225 psi/10 min (Rev A) to 263 psi/15 min (Rev B, current)."
+How often are hydraulic isolation valves inspected?,Every 6 months.
+What is the minimum concrete cover over rebar?,2 inches.
+What is the flange bolt torque in ENG-SCAN-001?,I could not find this in the engineering documents.
+What is the elevator inspection frequency at the bus terminal?,I could not find this in the engineering documents.
+What must be verified before starting work under lockout/tagout?,Zero energy verified with a tested voltmeter.

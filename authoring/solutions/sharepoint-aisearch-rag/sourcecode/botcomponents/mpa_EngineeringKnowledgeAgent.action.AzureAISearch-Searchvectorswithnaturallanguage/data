@@ -1,0 +1,40 @@
+kind: TaskDialog
+inputs:
+  - kind: ManualTaskInput
+    propertyName: indexName
+    value: your-index-name
+
+  - kind: AutomaticTaskInput
+    propertyName: searchText
+    description: The user's question restated as a short natural-language search phrase. Do not add document IDs, revision letters, quotes, or operators unless the user typed them. 
+
+  - kind: ManualTaskInput
+    propertyName: vectorizedSearchFields
+    value: =["text_vector"]
+
+  - kind: ManualTaskInput
+    propertyName: selectFields
+    value: =["chunk","title","parent_id","chunk_id","source_url"]
+
+  - kind: ManualTaskInput
+    propertyName: nearestNeighbors
+    value: 5
+
+  - kind: ManualTaskInput
+    propertyName: top
+    value: 5
+
+modelDisplayName: Search engineering documents
+modelDescription: Searches the engineering documents (specs, procedures, standards, reports) and returns matching text chunks with title, folder path and source link.
+outputs:
+  - propertyName: Response
+
+action:
+  kind: InvokeConnectorTaskAction
+  connectionReference: mpa_EngineeringKnowledgeAgent.shared_azureaisearch.c7c4060aca9d453ab076730b018d23c1
+  connectionProperties:
+    mode: Maker
+
+  operationId: IntegratedVectorSearch
+
+outputMode: All

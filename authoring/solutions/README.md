@@ -20,6 +20,7 @@ Importable Power Platform solutions in PnP format. Each solution includes packag
 | [feedback-analyzer/](./feedback-analyzer/) | Analyze agent conversation feedback with MDA and workflows |
 | [generative-chitchat/](./generative-chitchat/) | Generative AI chitchat component |
 | [resume-job-finder/](./resume-job-finder/) | Match uploaded resumes against Dataverse job listings |
+| [sharepoint-aisearch-rag/](./sharepoint-aisearch-rag/) | Ground an agent on a large SharePoint library through Azure AI Search, with fixes and tests |
 
 ## Solution Structure
 

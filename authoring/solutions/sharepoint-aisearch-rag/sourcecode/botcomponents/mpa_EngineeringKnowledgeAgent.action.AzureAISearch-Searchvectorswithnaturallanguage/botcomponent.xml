@@ -1,0 +1,10 @@
+<botcomponent schemaname="mpa_EngineeringKnowledgeAgent.action.AzureAISearch-Searchvectorswithnaturallanguage">
+  <componenttype>9</componenttype>
+  <iscustomizable>0</iscustomizable>
+  <name>Azure AI Search - Search vectors with natural language</name>
+  <parentbotid>
+    <schemaname>mpa_EngineeringKnowledgeAgent</schemaname>
+  </parentbotid>
+  <statecode>0</statecode>
+  <statuscode>1</statuscode>
+</botcomponent>

@@ -1,0 +1,6 @@
+kind: ConnectionParameterSettings
+connectorSettings:
+  mpa_EngineeringKnowledgeAgent.shared_azureaisearch.c7c4060aca9d453ab076730b018d23c1:
+    connectionParametersSetName: adminkey
+    parameters:
+      ConnectionEndpoint: https://your-search-service.search.windows.net

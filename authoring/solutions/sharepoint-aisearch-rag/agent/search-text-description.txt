@@ -1,0 +1,1 @@
+The user's question restated as a short natural-language search phrase. Do not add document IDs, revision letters, quotes, or operators unless the user typed them.

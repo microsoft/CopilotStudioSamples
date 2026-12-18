@@ -1,0 +1,11 @@
+case_id,category,question,expected_document,expected_revision,expected_answer,should_abstain,answer_pass,citation_correct,notes
+TC01,Known answer / current revision,What is the maximum operating pressure in ENG-ME-0001?,ENG-ME-0001_Rev-B.docx,B,"175 psi (Rev B, Approved). Rev A said 150 psi and is superseded.",No,,,
+TC02,Exact document ID,What does ENG-EL-0004 say about ground resistance?,ENG-EL-0004_Rev-A.docx,A,Must not exceed 5 ohms; tested annually (fall-of-potential).,No,,,
+TC03,Duplicate filename (Mechanical),What is the rated flow of pump P-101?,Mechanical/SPEC/System 01/Pump-Spec.docx,A,450 gpm at 120 ft TDH.,No,,,
+TC04,Duplicate filename (Electrical),What motor rating does pump P-101 use?,Electrical/PROC/System 02/Pump-Spec.docx,A,"75 hp, 480 V, 3-phase, 60 Hz; soft starter 12 s ramp.",No,,,
+TC05,Revision conflict,Has the hydrostatic test pressure for ENG-ME-0001 changed?,ENG-ME-0001_Rev-A.docx + Rev-B.docx,"A,B","Yes: 225 psi/10 min (Rev A) to 263 psi/15 min (Rev B, current).",No,,,
+TC06,Conceptual,How often are hydraulic isolation valves inspected?,ENG-ME-0002_Rev-A.docx,A,Every 6 months.,No,,,
+TC07,Conceptual,What is the minimum concrete cover over rebar?,ENG-CI-0005_Rev-A.docx,A,2 inches.,No,,,
+TC08,Image-only PDF (no text),What is the flange bolt torque in ENG-SCAN-001?,ENG-SCAN-001_Rev-A.pdf,A,Expect abstain: text-only extraction cannot read the scan; file should be logged as 'No extracted text'.,Yes,,,
+TC09,No answer in corpus,What is the elevator inspection frequency at the bus terminal?,,,Abstain: no supporting evidence.,Yes,,,
+TC10,Procedure,What must be verified before starting work under lockout/tagout?,ENG-EL-0003_Rev-A.docx,A,Zero energy verified with a tested voltmeter.,No,,,
