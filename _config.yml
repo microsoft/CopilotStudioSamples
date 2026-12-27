@@ -99,6 +99,7 @@ exclude:
   - "*.sln"
   - "*.csproj"
   - "*.cs"
+  - "*.csx"
   - "*.js"
   - "*.mjs"
   - "*.ts"

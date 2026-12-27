@@ -1,0 +1,155 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_onedriveforbusiness": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "pptx_onedriveforbusiness"
+        },
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        }
+      },
+      "shared_pptxfiller": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "pptx_powerpointtemplatefiller"
+        },
+        "api": {
+          "name": "shared_new-5fpowerpoint-20template-20filler-5f296a69a4113673ab",
+          "logicalName": "new_powerpoint-20template-20filler"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Template file path",
+                  "description": "OneDrive path to the .pptx template (for example /Templates/BrandTemplate.pptx)",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": [
+                "text"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Try_inspect": {
+          "actions": {
+            "Get_template_file": {
+              "runAfter": {},
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_onedriveforbusiness",
+                  "operationId": "GetFileContentByPath",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness"
+                },
+                "parameters": {
+                  "path": "@triggerBody()?['text']",
+                  "inferContentType": true
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            },
+            "Inspect_template": {
+              "runAfter": {
+                "Get_template_file": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_pptxfiller",
+                  "operationId": "InspectTemplate",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_new-5fpowerpoint-20template-20filler-5f296a69a4113673ab"
+                },
+                "parameters": {
+                  "body": {
+                    "pptxBase64": "@base64(outputs('Get_template_file')?['body'])"
+                  }
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {},
+          "type": "Scope"
+        },
+        "Respond_to_the_agent": {
+          "runAfter": {
+            "Try_inspect": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Response",
+          "kind": "Skills",
+          "inputs": {
+            "statusCode": 200,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "title": "Status",
+                  "description": "ok or error",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "manifestjson": {
+                  "title": "Manifest JSON",
+                  "description": "Template inspection manifest as JSON text",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "errormessage": {
+                  "title": "Error message",
+                  "description": "Error detail when status is error",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "additionalProperties": {}
+            },
+            "body": {
+              "status": "@{if(equals(actions('Try_inspect')?['status'],'Succeeded'),'ok','error')}",
+              "manifestjson": "@{if(equals(actions('Try_inspect')?['status'],'Succeeded'),string(outputs('Inspect_template')?['body']),'')}",
+              "errormessage": "@{if(equals(actions('Try_inspect')?['status'],'Succeeded'),'',coalesce(outputs('Inspect_template')?['body/error'],actions('Inspect_template')?['error/message'],actions('Get_template_file')?['error/message'],'Template inspection failed'))}"
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

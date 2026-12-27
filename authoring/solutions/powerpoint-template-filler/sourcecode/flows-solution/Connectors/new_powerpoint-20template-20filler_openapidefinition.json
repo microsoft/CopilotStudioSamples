@@ -1,0 +1,295 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "PowerPoint Template Filler",
+    "description": "Serverless custom connector that inspects and populates branded PowerPoint (.pptx) templates in memory using Power Platform custom C# code with no external backend.",
+    "version": "1.0.0"
+  },
+  "host": "pptx-template.contoso.internal",
+  "basePath": "/",
+  "schemes": [
+    "https"
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/inspect": {
+      "post": {
+        "operationId": "InspectTemplate",
+        "summary": "Inspect a PowerPoint template",
+        "description": "Scans a base64-encoded .pptx template and returns slide order, Selection Pane named shapes, double-brace text tokens, named tables and speaker-note tokens.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "pptxBase64"
+              ],
+              "properties": {
+                "pptxBase64": {
+                  "type": "string",
+                  "x-ms-summary": "Template file content (Base64)",
+                  "description": "Base64-encoded .pptx template bytes (for example base64(body('Get_file_content')))."
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Template manifest",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "slideCount": {
+                  "type": "integer",
+                  "x-ms-summary": "Slide count"
+                },
+                "sizeBytes": {
+                  "type": "integer",
+                  "x-ms-summary": "Template size in bytes"
+                },
+                "slides": {
+                  "type": "array",
+                  "x-ms-summary": "Slide fields",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "slideNumber": {
+                        "type": "integer"
+                      },
+                      "namedShapes": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "tokens": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "tables": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "rows": {
+                              "type": "integer"
+                            },
+                            "columns": {
+                              "type": "integer"
+                            },
+                            "headers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "notesTokens": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                },
+                "warnings": {
+                  "type": "array",
+                  "x-ms-summary": "Warnings",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "elapsedMs": {
+                  "type": "integer",
+                  "x-ms-summary": "Sandbox execution time (ms)"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "x-ms-summary": "Error message"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/populate": {
+      "post": {
+        "operationId": "PopulatePresentation",
+        "summary": "Populate a PowerPoint template",
+        "description": "Replaces Selection Pane named shapes, split-run text tokens, named table rows and speaker notes inside an existing branded .pptx template and returns the populated .pptx as base64 with an inline validation summary.",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "type": "object",
+              "required": [
+                "pptxBase64"
+              ],
+              "properties": {
+                "pptxBase64": {
+                  "type": "string",
+                  "x-ms-summary": "Template file content (Base64)",
+                  "description": "Base64-encoded .pptx template bytes."
+                },
+                "tokens": {
+                  "type": "object",
+                  "x-ms-summary": "Token values",
+                  "description": "Map of token names (without braces) to replacement text.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "shapes": {
+                  "type": "object",
+                  "x-ms-summary": "Named shape values",
+                  "description": "Map of PowerPoint Selection Pane shape names (for example ppt.Title) to replacement text. Use newline characters for multiple paragraphs.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "tables": {
+                  "type": "object",
+                  "x-ms-summary": "Named table data rows",
+                  "description": "Map of PowerPoint Selection Pane table names (for example ppt.KeyMetricsTable) to a 2D array of cell strings. Row 0 in the template stays as the styled header row.",
+                  "additionalProperties": {
+                    "type": "array",
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "notes": {
+                  "type": "object",
+                  "x-ms-summary": "Speaker notes by slide number",
+                  "description": "Map of 1-based slide numbers (as strings, for example \"1\") to replacement speaker note text.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Populated presentation and validation report",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "pptxBase64": {
+                  "type": "string",
+                  "x-ms-summary": "Populated presentation (Base64)"
+                },
+                "inputBytes": {
+                  "type": "integer",
+                  "x-ms-summary": "Input size in bytes"
+                },
+                "outputBytes": {
+                  "type": "integer",
+                  "x-ms-summary": "Output size in bytes"
+                },
+                "tokensReplaced": {
+                  "type": "integer",
+                  "x-ms-summary": "Tokens replaced"
+                },
+                "shapesReplaced": {
+                  "type": "integer",
+                  "x-ms-summary": "Shapes replaced"
+                },
+                "tablesPopulated": {
+                  "type": "integer",
+                  "x-ms-summary": "Tables populated"
+                },
+                "notesUpdated": {
+                  "type": "integer",
+                  "x-ms-summary": "Notes updated"
+                },
+                "unfilledTokens": {
+                  "type": "array",
+                  "x-ms-summary": "Remaining unfilled tokens",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "missingShapes": {
+                  "type": "array",
+                  "x-ms-summary": "Requested shapes not found",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "missingTables": {
+                  "type": "array",
+                  "x-ms-summary": "Requested tables not found",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "warnings": {
+                  "type": "array",
+                  "x-ms-summary": "Warnings",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "elapsedMs": {
+                  "type": "integer",
+                  "x-ms-summary": "Sandbox execution time (ms)"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error response",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "error": {
+                  "type": "string",
+                  "x-ms-summary": "Error message"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {},
+  "parameters": {},
+  "responses": {},
+  "securityDefinitions": {},
+  "security": [],
+  "tags": []
+}

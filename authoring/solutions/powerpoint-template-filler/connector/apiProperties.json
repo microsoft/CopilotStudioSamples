@@ -1,0 +1,12 @@
+{
+  "properties": {
+    "connectionParameters": {},
+    "iconBrandColor": "#0F2B46",
+    "capabilities": [],
+    "scriptOperations": [
+      "InspectTemplate",
+      "PopulatePresentation"
+    ],
+    "policyTemplateInstances": []
+  }
+}

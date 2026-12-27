@@ -1,0 +1,278 @@
+{
+  "properties": {
+    "connectionReferences": {
+      "shared_onedriveforbusiness": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "pptx_onedriveforbusiness"
+        },
+        "api": {
+          "name": "shared_onedriveforbusiness"
+        }
+      },
+      "shared_pptxfiller": {
+        "runtimeSource": "embedded",
+        "connection": {
+          "connectionReferenceLogicalName": "pptx_powerpointtemplatefiller"
+        },
+        "api": {
+          "name": "shared_new-5fpowerpoint-20template-20filler-5f296a69a4113673ab",
+          "logicalName": "new_powerpoint-20template-20filler"
+        }
+      }
+    },
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "contentVersion": "1.0.0.0",
+      "parameters": {
+        "$connections": {
+          "defaultValue": {},
+          "type": "Object"
+        },
+        "$authentication": {
+          "defaultValue": {},
+          "type": "SecureObject"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "type": "Request",
+          "kind": "Skills",
+          "inputs": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Template file path",
+                  "description": "OneDrive path to the .pptx template (for example /Templates/BrandTemplate.pptx)",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "text_1": {
+                  "title": "Output folder path",
+                  "description": "Destination OneDrive folder (for example /Generated)",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "text_2": {
+                  "title": "Output file name",
+                  "description": "Destination file name ending in .pptx (for example Q4-Briefing.pptx)",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "text_3": {
+                  "title": "Tokens JSON",
+                  "description": "Optional JSON object mapping token names without braces to strings",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "text_4": {
+                  "title": "Shapes JSON",
+                  "description": "Optional JSON object mapping Selection Pane shape names (ppt.*) to replacement text",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "text_5": {
+                  "title": "Tables JSON",
+                  "description": "Optional JSON object mapping table names to a 2D array of DATA rows matching the template header columns (omit the header row; row 0 in the template stays untouched)",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "text_6": {
+                  "title": "Notes JSON",
+                  "description": "Optional JSON object mapping 1-based slide numbers as strings to speaker note text",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "required": [
+                "text",
+                "text_1",
+                "text_2"
+              ]
+            }
+          }
+        }
+      },
+      "actions": {
+        "Check_safe_output_path": {
+          "actions": {
+            "Try_populate": {
+              "actions": {
+                "Get_template_file": {
+                  "runAfter": {},
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_onedriveforbusiness",
+                      "operationId": "GetFileContentByPath",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness"
+                    },
+                    "parameters": {
+                      "path": "@triggerBody()?['text']",
+                      "inferContentType": true
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Populate_presentation": {
+                  "runAfter": {
+                    "Get_template_file": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_pptxfiller",
+                      "operationId": "PopulatePresentation",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_new-5fpowerpoint-20template-20filler-5f296a69a4113673ab"
+                    },
+                    "parameters": {
+                      "body": {
+                        "pptxBase64": "@base64(outputs('Get_template_file')?['body'])",
+                        "tokens": "@if(empty(triggerBody()?['text_3']), json('{}'), json(triggerBody()?['text_3']))",
+                        "shapes": "@if(empty(triggerBody()?['text_4']), json('{}'), json(triggerBody()?['text_4']))",
+                        "tables": "@if(empty(triggerBody()?['text_5']), json('{}'), json(triggerBody()?['text_5']))",
+                        "notes": "@if(empty(triggerBody()?['text_6']), json('{}'), json(triggerBody()?['text_6']))"
+                      }
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                },
+                "Create_populated_file": {
+                  "runAfter": {
+                    "Populate_presentation": [
+                      "Succeeded"
+                    ]
+                  },
+                  "type": "OpenApiConnection",
+                  "inputs": {
+                    "host": {
+                      "connectionName": "shared_onedriveforbusiness",
+                      "operationId": "CreateFile",
+                      "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness"
+                    },
+                    "parameters": {
+                      "folderPath": "@triggerBody()?['text_1']",
+                      "name": "@triggerBody()?['text_2']",
+                      "body": "@base64ToBinary(outputs('Populate_presentation')?['body/pptxBase64'])"
+                    },
+                    "authentication": "@parameters('$authentication')"
+                  }
+                }
+              },
+              "runAfter": {},
+              "type": "Scope"
+            },
+            "Create_org_link": {
+              "runAfter": {
+                "Try_populate": [
+                  "Succeeded"
+                ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+                "host": {
+                  "connectionName": "shared_onedriveforbusiness",
+                  "operationId": "CreateShareLinkByPathV2",
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_onedriveforbusiness"
+                },
+                "parameters": {
+                  "path": "@outputs('Create_populated_file')?['body/Path']",
+                  "type": "Edit",
+                  "scope": "Organization"
+                },
+                "authentication": "@parameters('$authentication')"
+              }
+            }
+          },
+          "runAfter": {},
+          "else": {
+            "actions": {}
+          },
+          "expression": {
+            "not": {
+              "equals": [
+                "@toLower(replace(concat(trim(triggerBody()?['text_1']), '/', trim(triggerBody()?['text_2'])), '//', '/'))",
+                "@toLower(trim(triggerBody()?['text']))"
+              ]
+            }
+          },
+          "type": "If"
+        },
+        "Respond_to_the_agent": {
+          "runAfter": {
+            "Check_safe_output_path": [
+              "Succeeded",
+              "Failed",
+              "TimedOut"
+            ]
+          },
+          "type": "Response",
+          "kind": "Skills",
+          "inputs": {
+            "statusCode": 200,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "title": "Status",
+                  "description": "ok or error",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "outputpath": {
+                  "title": "Output path",
+                  "description": "Saved OneDrive file path",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "weburl": {
+                  "title": "Web URL",
+                  "description": "Organization PowerPoint Web edit link (empty if sharing is restricted)",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "summaryjson": {
+                  "title": "Validation summary JSON",
+                  "description": "Counts, unfilledTokens, missingShapes, missingTables, warnings and elapsedMs",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                },
+                "errormessage": {
+                  "title": "Error message",
+                  "description": "Error or share-link warning detail",
+                  "type": "string",
+                  "x-ms-content-hint": "TEXT",
+                  "x-ms-dynamically-added": true
+                }
+              },
+              "additionalProperties": {}
+            },
+            "body": {
+              "status": "@{if(equals(actions('Try_populate')?['status'],'Succeeded'),'ok','error')}",
+              "outputpath": "@{if(equals(actions('Try_populate')?['status'],'Succeeded'),outputs('Create_populated_file')?['body/Path'],'')}",
+              "weburl": "@{if(equals(actions('Create_org_link')?['status'],'Succeeded'),outputs('Create_org_link')?['body/WebUrl'],'')}",
+              "summaryjson": "@{if(equals(actions('Try_populate')?['status'],'Succeeded'),string(removeProperty(outputs('Populate_presentation')?['body'],'pptxBase64')),'{}')}",
+              "errormessage": "@{if(equals(actions('Try_populate')?['status'],'Skipped'),'Output path matches the source template path. Choose a different folder or file name.',if(equals(actions('Try_populate')?['status'],'Succeeded'),if(equals(actions('Create_org_link')?['status'],'Succeeded'),'','File saved, but creating an organization share link failed.'),coalesce(outputs('Populate_presentation')?['body/error'],actions('Populate_presentation')?['error/message'],actions('Get_template_file')?['error/message'],actions('Create_populated_file')?['error/message'],'Template population failed')))}"
+            }
+          }
+        }
+      }
+    },
+    "templateName": null
+  },
+  "schemaVersion": "1.0.0.0"
+}

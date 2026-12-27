@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Connector xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <connectorid>436ed3cc-a301-f211-a2d0-000d3a5c034c</connectorid>
+  <description></description>
+  <displayname>PowerPoint Template Filler</displayname>
+  <iconbrandcolor>#0F2B46</iconbrandcolor>
+  <name>new_powerpoint-20template-20filler</name>
+  <connectortype>1</connectortype>
+  <scriptoperations>[]</scriptoperations>
+  <openapidefinition>/Connector/new_powerpoint-20template-20filler_openapidefinition.json</openapidefinition>
+  <connectionparameters>/Connector/new_powerpoint-20template-20filler_connectionparameters.json</connectionparameters>
+  <policytemplateinstances>/Connector/new_powerpoint-20template-20filler_policytemplateinstances.json</policytemplateinstances>
+  <customcodeblobcontent>/Connector/new_powerpoint-20template-20filler_customcodeblobcontent.csx</customcodeblobcontent>
+</Connector>

@@ -19,6 +19,7 @@ Importable Power Platform solutions in PnP format. Each solution includes packag
 | [dataverse-indexer/](./dataverse-indexer/) | Index Dataverse tables for agent knowledge |
 | [feedback-analyzer/](./feedback-analyzer/) | Analyze agent conversation feedback with MDA and workflows |
 | [generative-chitchat/](./generative-chitchat/) | Generative AI chitchat component |
+| [powerpoint-template-filler/](./powerpoint-template-filler/) | Serverless custom connector and Agent Flows to inspect and populate branded PowerPoint templates |
 | [resume-job-finder/](./resume-job-finder/) | Match uploaded resumes against Dataverse job listings |
 
 ## Solution Structure
